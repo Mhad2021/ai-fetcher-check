@@ -6,6 +6,8 @@ Can ChatGPT, Claude and Perplexity actually read your page? One command, no depe
 python3 ai_fetcher_check.py https://yoursite.com/pricing
 ```
 
+No Python handy? The robots.txt half runs in your browser: [AI crawler checker](https://whichaisent.com/tools/ai-crawler-checker/). There's also an [llms.txt checker](https://whichaisent.com/tools/llms-txt-checker/).
+
 It checks two things that often disagree:
 
 1. **What your robots.txt says**, bot by bot, for that exact page. It covers OpenAI, Anthropic and Perplexity's training crawlers, search crawlers and live fetchers, plus Google-Extended, Applebot-Extended and CCBot. It follows RFC 9309: exact user-agent groups, longest match wins, and Allow wins a tie.
