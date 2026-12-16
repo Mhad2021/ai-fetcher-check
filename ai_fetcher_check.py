@@ -179,6 +179,23 @@ def curl_status(url, timeout=20):
     return (int(code) if code.isdigit() and code != "000" else None), cf
 
 
+def client_info():
+    """Which client libraries made the requests. A curl or Python update can change
+    a CDN's answer with nothing changing on the site, so record them with each run."""
+    import platform
+    import ssl
+    import shutil
+    import subprocess
+    info = {"python": platform.python_version(), "python_tls": ssl.OPENSSL_VERSION, "curl": None}
+    if shutil.which("curl"):
+        try:
+            first = subprocess.run(["curl", "--version"], capture_output=True, text=True, timeout=5).stdout.splitlines()[0]
+            info["curl"] = first.strip()
+        except Exception:
+            pass
+    return info
+
+
 def visible_length(html):
     html = re.sub(r"(?is)<(script|style|noscript|svg|template)[^>]*>.*?</\1>", " ", html)
     text = re.sub(r"(?s)<[^>]+>", " ", html)
@@ -211,7 +228,7 @@ def check(page_url, delay=1.0):
     page_url = origin + path
 
     out = {"page": page_url, "checked_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-           "user_agent": UA, "fetches": {}, "robots": {}}
+           "user_agent": UA, "clients": client_info(), "fetches": {}, "robots": {}}
     for name, url in [("page", page_url), ("robots.txt", origin + "/robots.txt"),
                       ("sitemap.xml", origin + "/sitemap.xml"), ("llms.txt", origin + "/llms.txt")]:
         r = fetch(url)
@@ -239,6 +256,8 @@ def check(page_url, delay=1.0):
 
 def print_report(rep):
     print(f"\n{rep['page']}  ({rep['checked_utc']})")
+    cl = rep.get("clients") or {}
+    print(f"clients: Python {cl.get('python')} ({cl.get('python_tls')}); {cl.get('curl') or 'curl not found'}")
     print("\nFetched as our own named client (not as any AI bot):")
     for name, f in rep["fetches"].items():
         extra = []
